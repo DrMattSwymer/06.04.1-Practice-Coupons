@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Coupon Price Comparison</title>
+
+  <style>
+    :root {
+      --navy: #13233f;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --good: #15803d;
+      --good-bg: #ecfdf3;
+      --bad: #c62828;
+      --bad-bg: #fff1f2;
+      --paper: #ffffff;
+      --page: #f4f7fb;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 22px auto 40px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 22px 24px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--navy), #1f4282);
+      color: white;
+      box-shadow: 0 12px 35px rgba(19, 35, 63, 0.18);
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.96rem;
+    }
+
+    .student-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .student-fields label {
+      color: #bfdbfe;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .student-fields input {
+      display: block;
+      width: 170px;
+      margin-top: 4px;
+      padding: 9px 10px;
+      border: 1px solid #6c87b5;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.98);
+      color: #172033;
+      outline: none;
+    }
+
+    .student-fields input:focus {
+      box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.45);
+    }
+
+    .statusbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-text {
+      white-space: nowrap;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .progress {
+      flex: 1;
+      min-width: 80px;
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7edf5;
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    .download-button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .download-button:hover {
+      background: var(--blue-dark);
+    }
+
+    .download-button:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .notice {
+      display: none;
+      margin: 0 0 14px;
+      padding: 12px 15px;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      background: #fff7f7;
+      color: #991b1b;
+      font-weight: 650;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    .table-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #edf3fb;
+      color: #334155;
+      font-size: 0.72rem;
+      letter-spacing: 0.055em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e8edf4;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f9fbff;
+    }
+
+    .item {
+      color: #172033;
+      font-weight: 700;
+    }
+
+    .quantity {
+      color: var(--muted);
+      font-size: 0.91rem;
+    }
+
+    .money {
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    .price-wrap {
+      position: relative;
+      max-width: 150px;
+    }
+
+    .dollar {
+      position: absolute;
+      top: 50%;
+      left: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .money-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 36px 8px 25px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: white;
+      color: #172033;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s,
+        box-shadow 0.15s;
+    }
+
+    .money-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px #dbeafe;
+    }
+
+    .money-input.correct {
+      border-color: #22a447;
+      background: var(--good-bg);
+      color: #11652c;
+    }
+
+    .money-input.incorrect {
+      border-color: #dc3545;
+      background: var(--bad-bg);
+      color: #9f1239;
+    }
+
+    .mark {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .mark.good {
+      color: var(--good);
+    }
+
+    .mark.bad {
+      color: var(--bad);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 4px solid #dbeafe;
+    }
+
+    .summary-column {
+      padding: 18px 22px;
+    }
+
+    .summary-column:first-child {
+      border-right: 1px solid var(--line);
+      background: #fafcff;
+    }
+
+    .summary h2 {
+      margin: 0 0 11px;
+      color: var(--muted);
+      font-size: 0.79rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 5px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-row.total {
+      margin-top: 5px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 1.08rem;
+      font-weight: 850;
+    }
+
+    .live-value {
+      font-weight: 800;
+    }
+
+    .pending {
+      color: var(--muted);
+    }
+
+    .complete {
+      color: var(--good);
+    }
+
+    .final-question {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      margin-top: 14px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .final-question h2 {
+      margin: 0 0 3px;
+      color: #172033;
+      font-size: 1.1rem;
+    }
+
+    .final-question p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .final-question .price-wrap {
+      width: 160px;
+    }
+
+    .footer-note {
+      margin: 13px 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    table { min-width: 680px; }
+    .quantity, .money, th { white-space: nowrap; }
+    td, th { padding-left: 12px; padding-right: 12px; }
+    .quantity { font-size: 0.83rem; }
+    .price-wrap { max-width: none; }
+    .money-input { padding-right: 26px; }
+
+    @media (max-width: 1000px) {
+      .topbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .student-fields input {
+        width: min(210px, 40vw);
+      }
+
+      .statusbar {
+        flex-wrap: wrap;
+      }
+
+      .progress {
+        order: 3;
+        flex-basis: 100%;
+      }
+
+      table {
+        min-width: 680px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-column:first-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .final-question {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.4in;
+      }
+
+      body {
+        background: white;
+        font-size: 8.5pt;
+      }
+
+      .shell {
+        width: 100%;
+        margin: 0;
+      }
+
+      .topbar {
+        padding: 0 0 8px;
+        border-bottom: 2px solid #111;
+        border-radius: 0;
+        background: white !important;
+        color: #111;
+        box-shadow: none;
+      }
+
+      .subtitle,
+      .student-fields label {
+        color: #444;
+      }
+
+      .student-fields input {
+        padding: 3px 2px;
+        border: 0;
+        border-bottom: 1px solid #777;
+        border-radius: 0;
+      }
+
+      .statusbar,
+      .notice,
+      .footer-note {
+        display: none !important;
+      }
+
+      .table-card,
+      .final-question {
+        border-color: #999;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+
+      th {
+        padding: 4px 7px;
+        background: #eaeaea !important;
+        color: #111;
+        font-size: 7pt;
+      }
+
+      td {
+        padding: 3px 7px;
+      }
+
+      .money-input {
+        min-height: 22px;
+        padding: 2px 18px 2px 14px;
+        border: 0 !important;
+        background: transparent !important;
+        color: #111 !important;
+        box-shadow: none !important;
+      }
+
+      .dollar {
+        left: 2px;
+      }
+
+      .summary-column {
+        padding: 7px 12px;
+      }
+
+      .summary-row {
+        padding: 1px 0;
+      }
+
+      .final-question {
+        margin-top: 8px;
+        padding: 9px 12px;
+      }
+
+      .final-question h2 {
+        font-size: 10pt;
+      }
+
+      .final-question p {
+        display: none;
+      }
+
+      .print-only {
+        display: block;
+        margin-top: 5px;
+        color: #555;
+        font-size: 7pt;
+        text-align: right;
+      }
+    }
+.file-tools{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}.file-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.file-tools p{margin:8px 0 0}.file-hint{font-size:.85rem;color:var(--muted)}.file-tools details{margin-top:8px;font-size:.85rem;color:#475569}.file-tools summary{cursor:pointer;width:fit-content;color:#1d4ed8}.file-message{font-size:.85rem;color:#21643b;margin-top:8px}.file-message:empty{display:none}.file-message.error{color:#9a3412}.file-tools ol{padding-left:22px;margin:8px 0}.file-tools li+li{margin-top:5px}
+
+.work-file-button{padding:10px 12px;border:0;border-radius:11px;background:#e2e8f0;color:var(--ink);font-weight:750;cursor:pointer}.work-file-button:focus-visible,.file-tools summary:focus-visible{outline:3px solid #0e7490;outline-offset:3px}.work-file-button:disabled{opacity:.5;cursor:default}@media print{.file-tools{display:none!important}}
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Coupon Price Comparison</h1>
+        <p class="subtitle">
+          Use the attached store ad to figure out each coupon price for the listed quantity.
+          Your answers are checked as you go, and your receipt totals update automatically.
+          You receive 15 random items from the 31-item ad list. Your item set stays the same
+          in this browser and is included in your saved work file.
+        </p>
+      </div>
+
+      <div class="student-fields">
+        <label>
+          Student name
+          <input
+            id="studentName"
+            type="text"
+            autocomplete="name"
+            placeholder="First and last name"
+          >
+        </label>
+
+        <label>
+          Class / period
+          <input
+            id="classPeriod"
+            type="text"
+            autocomplete="off"
+            placeholder="Class or period"
+          >
+        </label>
+      </div>
+    </header>
+
+    <section class="file-tools" aria-label="Save and continue your work"><div class="file-actions"><button type="button" id="save-file" class="work-file-button">Save work file</button><button type="button" id="load-file" class="work-file-button">Load work file</button><input type="file" id="work-file" accept=".json,application/json" hidden></div><p class="file-hint">Finishing later or on another device? Save a work file and upload it to OneDrive.</p><details><summary>How to save and continue later</summary><ol><li>Select <b>Save work file</b>. A .json file downloads, even if you are not finished.</li><li>Open your school OneDrive and upload the downloaded file. If asked where to save the download, you can choose OneDrive if it is available.</li><li>When you return, download your latest work file from OneDrive. Open this assignment, select <b>Load work file</b>, and choose that file.</li></ol><p>Save a new work file each time you stop, and upload the newest one to OneDrive. This page does not upload to OneDrive automatically. When finished, use <b>Download PDF</b> to create your Canvas submission.</p></details><div id="file-message" class="file-message" role="status" aria-live="polite" aria-atomic="true"></div></section>
+
+    <section class="statusbar" aria-label="Assignment progress">
+      <span id="progressText" class="progress-text">0 of 16 correct</span>
+      <div
+        id="progressBar"
+        class="progress"
+        role="progressbar"
+        aria-label="Assignment completion"
+        aria-valuemin="0"
+        aria-valuemax="16"
+        aria-valuenow="0"
+      >
+        <span id="progressFill"></span>
+      </div>
+      <button id="downloadButton" class="download-button" type="button">
+        Download PDF
+      </button>
+    </section>
+
+    <div id="notice" class="notice" role="alert" aria-live="assertive"></div>
+
+    <section class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" style="width: 39%">Item</th>
+              <th scope="col" style="width: 22%">Quantity</th>
+              <th scope="col" style="width: 17%">Regular price</th>
+              <th scope="col" style="width: 22%">Coupon price</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="summary">
+        <div class="summary-column">
+          <h2>Regular-price totals</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="regularSubtotal"></strong>
+          </div>
+          <div class="summary-row">
+            <span>Sales tax (7%)</span>
+            <strong id="regularTax"></strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <strong id="regularTotal"></strong>
+          </div>
+        </div>
+
+        <div class="summary-column">
+          <h2 id="couponTotalsHeading">Your coupon totals</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal" class="live-value pending">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Sales tax (7%)</span>
+            <span id="tax" class="live-value pending">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span id="total" class="live-value pending">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="savingsQuestion" class="final-question">
+      <div>
+        <h2>How much did you save by shopping with coupons?</h2>
+        <p>Subtract the coupon total from the regular-price total.</p>
+      </div>
+
+      <div class="price-wrap">
+        <span class="dollar">$</span>
+        <input
+          id="savingsInput"
+          class="money-input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Amount saved by shopping with coupons"
+          aria-describedby="feedback-savings"
+          maxlength="12"
+          placeholder="0.00"
+        >
+        <span id="savingsMark" class="mark" aria-hidden="true"></span>
+        <span id="feedback-savings" class="sr-only"></span>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Tip: Enter dollars and cents. You may type 5 or 5.00. Downloading is
+      available only when every response is correct.
+    </p>
+    <p id="saveStatus" class="footer-note" role="status" aria-live="polite"></p>
+    <p id="answerStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p class="print-only">Completed coupon price comparison</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const TAX_PERCENT = 7;
+    const STORAGE_KEY = "coupon-price-comparison-random-v2";
+    const MAX_MONEY_CENTS = 99999999;
+
+    const ITEM_COUNT = 15;
+    // Stable IDs keep saved answers attached to the same ad items in the same order.
+    const itemPool = [
+      {
+            "id": "coupon-01",
+            "item": "Kroger Vanilla Ice Cream",
+            "quantity": "2 48-oz containers",
+            "regularCents": 798,
+            "couponCents": 398
+      },
+      {
+            "id": "coupon-02",
+            "item": "Chicken Thighs",
+            "quantity": "1 lb",
+            "regularCents": 199,
+            "couponCents": 99
+      },
+      {
+            "id": "coupon-03",
+            "item": "Blueberries",
+            "quantity": "2 pints",
+            "regularCents": 699,
+            "couponCents": 500
+      },
+      {
+            "id": "coupon-04",
+            "item": "Kroger Mexican Cheese",
+            "quantity": "8 oz",
+            "regularCents": 199,
+            "couponCents": 149
+      },
+      {
+            "id": "coupon-05",
+            "item": "Kroger Ice Cream",
+            "quantity": "16 oz",
+            "regularCents": 399,
+            "couponCents": 199
+      },
+      {
+            "id": "coupon-06",
+            "item": "Freschetta Pizza",
+            "quantity": "2 pizzas",
+            "regularCents": 998,
+            "couponCents": 798
+      },
+      {
+            "id": "coupon-07",
+            "item": "Fruity Pebbles",
+            "quantity": "20.5 oz",
+            "regularCents": 349,
+            "couponCents": 249
+      },
+      {
+            "id": "coupon-08",
+            "item": "Betty Crocker Brownie Mix",
+            "quantity": "13.25 oz",
+            "regularCents": 219,
+            "couponCents": 99
+      },
+      {
+            "id": "coupon-09",
+            "item": "Gatorade",
+            "quantity": "8-pack",
+            "regularCents": 799,
+            "couponCents": 599
+      },
+      {
+            "id": "coupon-10",
+            "item": "Duke's Mayonnaise",
+            "quantity": "6 30-oz containers",
+            "regularCents": 3294,
+            "couponCents": 2094
+      },
+      {
+            "id": "coupon-11",
+            "item": "St. Louis Style Ribs",
+            "quantity": "1 rack",
+            "regularCents": 1899,
+            "couponCents": 1399
+      },
+      {
+            "id": "coupon-12",
+            "item": "Kroger Apple Juice",
+            "quantity": "2 64-oz jugs",
+            "regularCents": 598,
+            "couponCents": 299
+      },
+      {
+            "id": "coupon-13",
+            "item": "Goldfish",
+            "quantity": "8 oz",
+            "regularCents": 249,
+            "couponCents": 149
+      },
+      {
+            "id": "coupon-14",
+            "item": "Oscar Mayer Deli Fresh Lunch Meat",
+            "quantity": "16 oz",
+            "regularCents": 749,
+            "couponCents": 549
+      },
+      {
+            "id": "coupon-15",
+            "item": "Yoplait Yogurt",
+            "quantity": "8 ct",
+            "regularCents": 549,
+            "couponCents": 349
+      },
+      {
+            "id": "coupon-16",
+            "item": "Lay's Potato Chips",
+            "quantity": "4 8-oz bags",
+            "regularCents": 2196,
+            "couponCents": 1000
+      },
+      {
+            "id": "coupon-17",
+            "item": "Fresh Springer Mountain Chicken Breasts",
+            "quantity": "1 lb",
+            "regularCents": 599,
+            "couponCents": 399
+      },
+      {
+            "id": "coupon-18",
+            "item": "Angel Soft Bath Tissue",
+            "quantity": "2 16-mega rolls",
+            "regularCents": 2398,
+            "couponCents": 1998
+      },
+      {
+            "id": "coupon-19",
+            "item": "Home Chef Fried Chicken",
+            "quantity": "8-piece",
+            "regularCents": 1299,
+            "couponCents": 899
+      },
+      {
+            "id": "coupon-20",
+            "item": "M&M's Family Size Candy",
+            "quantity": "18 oz",
+            "regularCents": 1049,
+            "couponCents": 849
+      },
+      {
+            "id": "coupon-21",
+            "item": "Gain Laundry Detergent",
+            "quantity": "132 fl oz",
+            "regularCents": 1599,
+            "couponCents": 1299
+      },
+      {
+            "id": "coupon-22",
+            "item": "Bloom Haus Dozen Rose Bunch",
+            "quantity": "1 bunch",
+            "regularCents": 1400,
+            "couponCents": 800
+      },
+      {
+            "id": "coupon-23",
+            "item": "Sabra Hummus",
+            "quantity": "4 8-oz containers",
+            "regularCents": 1596,
+            "couponCents": 798
+      },
+      {
+            "id": "coupon-24",
+            "item": "Haribo Share Size Gummi Candy",
+            "quantity": "2 8-oz bags",
+            "regularCents": 578,
+            "couponCents": 400
+      },
+      {
+            "id": "coupon-25",
+            "item": "Ball Park Meat Franks",
+            "quantity": "2 15-oz packages",
+            "regularCents": 738,
+            "couponCents": 398
+      },
+      {
+            "id": "coupon-26",
+            "item": "Coca-Cola",
+            "quantity": "6 12-packs",
+            "regularCents": 7194,
+            "couponCents": 3597
+      },
+      {
+            "id": "coupon-27",
+            "item": "Bush's Best Baked Beans",
+            "quantity": "3 28-oz cans",
+            "regularCents": 897,
+            "couponCents": 598
+      },
+      {
+            "id": "coupon-28",
+            "item": "Wild-Caught Lobster Tails",
+            "quantity": "8 tails",
+            "regularCents": 5592,
+            "couponCents": 4800
+      },
+      {
+            "id": "coupon-29",
+            "item": "Nature Made Supplements",
+            "quantity": "2 300-ct bottles",
+            "regularCents": 1499,
+            "couponCents": 750
+      },
+      {
+            "id": "coupon-30",
+            "item": "Ello Pop & Fill Water Bottle",
+            "quantity": "1 18-oz",
+            "regularCents": 2399,
+            "couponCents": 1499
+      },
+      {
+            "id": "coupon-31",
+            "item": "Nerds Gummies",
+            "quantity": "18 oz",
+            "regularCents": 1199,
+            "couponCents": 799
+      }
+];
+    const poolById = new Map(itemPool.map((product) => [product.id, product]));
+
+    function randomItemIds() {
+      const ids = itemPool.map((product) => product.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      return ids.slice(0, ITEM_COUNT);
+    }
+
+    let items = [];
+    let couponInputs = [], couponMarks = [];
+    const totalQuestions = ITEM_COUNT + 1;
+    let regularSubtotalCents, regularTaxCents, regularTotalCents, expectedSavingsCents;
+
+    function setItems(ids) {
+      items = ids.map((id) => poolById.get(id));
+      regularSubtotalCents = items.reduce((sum, product) => sum + product.regularCents, 0);
+      regularTaxCents = taxFor(regularSubtotalCents);
+      regularTotalCents = regularSubtotalCents + regularTaxCents;
+      const couponSubtotalCents = items.reduce((sum, product) => sum + product.couponCents, 0);
+      expectedSavingsCents = regularTotalCents - couponSubtotalCents - taxFor(couponSubtotalCents);
+      renderItems();
+      couponInputs = Array.from(elements.itemsBody.querySelectorAll(".coupon-input"));
+      couponMarks = items.map((_, index) => document.getElementById(`mark-${index}`));
+      elements.regularSubtotal.textContent = formatMoneyFromCents(regularSubtotalCents);
+      elements.regularTax.textContent = formatMoneyFromCents(regularTaxCents);
+      elements.regularTotal.textContent = formatMoneyFromCents(regularTotalCents);
+    }
+
+    const elements = Object.fromEntries([
+      "itemsBody", "studentName", "classPeriod", "progressText", "progressBar",
+      "progressFill", "subtotal", "tax", "total", "savingsInput", "savingsMark",
+      "notice", "downloadButton", "regularSubtotal", "regularTax", "regularTotal",
+      "couponTotalsHeading", "saveStatus", "answerStatus", "save-file", "load-file", "work-file", "file-message"
+    ].map((id) => [id, document.getElementById(id)]));
+    elements.studentName.maxLength = 100;
+    elements.classPeriod.maxLength = 60;
+
+    function taxFor(cents) {
+      return Math.round(cents * TAX_PERCENT / 100);
+    }
+
+    function formatMoneyFromCents(cents) {
+      return `$${(cents / 100).toFixed(2)}`;
+    }
+
+    function parseMoneyToCents(rawValue) {
+      const cleaned = rawValue.trim().replace(/^\$\s*/, "");
+      // Accept dollars with optional properly grouped commas and up to two decimals.
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?$/.test(cleaned)) return null;
+      const [dollars, decimal = ""] = cleaned.replace(/,/g, "").split(".");
+      const cents = Number(dollars) * 100 + Number(decimal.padEnd(2, "0"));
+      return Number.isSafeInteger(cents) && cents <= MAX_MONEY_CENTS ? cents : null;
+    }
+
+    function setValidationState(input, mark, state) {
+      input.classList.toggle("correct", state === "correct");
+      input.classList.toggle("incorrect", state === "incorrect");
+      if (state === "incorrect") input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      mark.className = state === "correct" ? "mark good" : state === "incorrect" ? "mark bad" : "mark";
+      mark.textContent = state === "correct" ? "✓" : state === "incorrect" ? "×" : "";
+      const feedback = document.getElementById(input.getAttribute("aria-describedby"));
+      feedback.textContent = state === "correct" ? "Correct." : state === "incorrect" ? "Check this answer." : "Not answered.";
+    }
+
+    function renderItems() {
+      const fragment = document.createDocumentFragment();
+      items.forEach((product, index) => {
+        const row = document.createElement("tr");
+        row.id = `row-${index}`;
+        // Product strings below are fixed assignment data, never student input.
+        row.innerHTML = `
+          <td class="item">${product.item}</td>
+          <td class="quantity">${product.quantity}</td>
+          <td class="money">${formatMoneyFromCents(product.regularCents)}</td>
+          <td>
+            <div class="price-wrap">
+              <span class="dollar">$</span>
+              <input id="price-${index}" class="money-input coupon-input"
+                type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+                maxlength="12" aria-label="Coupon price for ${product.item}"
+                aria-describedby="feedback-${index}" placeholder="0.00">
+              <span id="mark-${index}" class="mark" aria-hidden="true"></span>
+              <span id="feedback-${index}" class="sr-only"></span>
+            </div>
+          </td>`;
+        fragment.appendChild(row);
+      });
+      elements.itemsBody.replaceChildren(fragment);
+    }
+
+    function getAnswers() {
+      const prices = couponInputs.map((input) => parseMoneyToCents(input.value));
+      const correctPrices = prices.map((price, index) => price === items[index].couponCents);
+      const savingsCorrect = parseMoneyToCents(elements.savingsInput.value) === expectedSavingsCents;
+      return { prices, correctPrices, savingsCorrect,
+        complete: correctPrices.every(Boolean) && savingsCorrect };
+    }
+
+    function updateAssignment() {
+      const answers = getAnswers();
+      couponInputs.forEach((input, index) => {
+        const state = input.value.trim() === "" ? "blank" : answers.correctPrices[index] ? "correct" : "incorrect";
+        setValidationState(input, couponMarks[index], state);
+      });
+      setValidationState(elements.savingsInput, elements.savingsMark,
+        elements.savingsInput.value.trim() === "" ? "blank" : answers.savingsCorrect ? "correct" : "incorrect");
+      const subtotalCents = answers.prices.reduce((sum, cents) => sum + (cents ?? 0), 0);
+      const taxCents = taxFor(subtotalCents);
+      elements.subtotal.textContent = formatMoneyFromCents(subtotalCents);
+      elements.tax.textContent = formatMoneyFromCents(taxCents);
+      elements.total.textContent = formatMoneyFromCents(subtotalCents + taxCents);
+      const allPricesEntered = answers.prices.every((price) => price !== null);
+      elements.couponTotalsHeading.textContent = allPricesEntered ? "Your coupon totals" : "Your coupon totals so far";
+      const count = answers.correctPrices.filter(Boolean).length + Number(answers.savingsCorrect);
+      elements.progressText.textContent = `${count} of ${totalQuestions} correct`;
+      elements.progressFill.style.width = `${count / totalQuestions * 100}%`;
+      elements.progressBar.setAttribute("aria-valuenow", String(count));
+      elements.progressBar.setAttribute("aria-valuemax", String(totalQuestions));
+      [elements.subtotal, elements.tax, elements.total].forEach((element) => {
+        element.classList.toggle("complete", answers.complete);
+        element.classList.toggle("pending", !answers.complete);
+      });
+      if (answers.complete && elements.studentName.value.trim() && elements.classPeriod.value.trim()) {
+        elements.notice.classList.remove("show");
+      }
+      return answers;
+    }
+
+    let saveTimer;
+    let announceTimer;
+    let savingBlocked = false;
+    function saveWork() {
+      clearTimeout(saveTimer);
+      if (savingBlocked) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentWork()));
+        elements.saveStatus.textContent = "Work saved in this browser.";
+      } catch (error) {
+        elements.saveStatus.textContent = "Automatic saving is unavailable. Use Save work file to keep your progress.";
+      }
+    }
+
+    function restoreWork() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        applyWork(validateState(saved));
+        elements.saveStatus.textContent = "Saved work restored in this browser.";
+      } catch (error) {
+        // Preserve unreadable stored data instead of silently overwriting student work.
+        savingBlocked = true;
+        elements.saveStatus.textContent = "Saved work could not be restored. It has been preserved. Use Save work file to keep your progress. Automatic saving is paused until you load a valid work file.";
+      }
+    }
+
+    // Work files contain student entries and their exact item IDs/order. Totals are recomputed.
+    const FILE_KIND = "coupons-work";
+    const FILE_VERSION = 2;
+
+    function currentWork() {
+      return { version: 2, itemIds: items.map((product) => product.id), studentName: elements.studentName.value,
+        classPeriod: elements.classPeriod.value,
+        prices: couponInputs.map((input) => input.value), savings: elements.savingsInput.value };
+    }
+
+    function validateState(saved) {
+      if (!saved || typeof saved !== "object" || Array.isArray(saved) || saved.version !== 2 ||
+          !Array.isArray(saved.itemIds) || saved.itemIds.length !== ITEM_COUNT ||
+          new Set(saved.itemIds).size !== ITEM_COUNT ||
+          !saved.itemIds.every((id) => typeof id === "string" && poolById.has(id)) ||
+          typeof saved.studentName !== "string" || saved.studentName.length > 100 ||
+          typeof saved.classPeriod !== "string" || saved.classPeriod.length > 60 ||
+          typeof saved.savings !== "string" || saved.savings.length > 12 ||
+          !Array.isArray(saved.prices) || saved.prices.length !== ITEM_COUNT ||
+          !saved.prices.every((value) => typeof value === "string" && value.length <= 12)) {
+        throw new Error("This is not a supported Coupons work file. Choose a .json file created with Save work file in this assignment.");
+      }
+      return { version: 2, itemIds: saved.itemIds.slice(), studentName: saved.studentName, classPeriod: saved.classPeriod,
+        prices: saved.prices.slice(), savings: saved.savings };
+    }
+
+    function applyWork(saved) {
+      setItems(saved.itemIds);
+      elements.studentName.value = saved.studentName;
+      elements.classPeriod.value = saved.classPeriod;
+      elements.savingsInput.value = saved.savings;
+      couponInputs.forEach((input, index) => { input.value = saved.prices[index]; });
+    }
+
+    function fileMessage(text, error = false) {
+      elements["file-message"].textContent = text;
+      elements["file-message"].classList.toggle("error", error);
+    }
+
+    function exportWorkFile() {
+      try {
+        const now = new Date(), pad = (n) => String(n).padStart(2, "0");
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+        const name = elements.studentName.value.trim().replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+        const blob = new Blob([JSON.stringify({ assignment: FILE_KIND, fileVersion: FILE_VERSION,
+          savedAt: now.toISOString(), state: currentWork() }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob), link = document.createElement("a");
+        link.href = url; link.download = `Coupons-Work${name ? "-"+name : ""}-${stamp}.json`;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        fileMessage("Work file download started. Upload the downloaded file to OneDrive before you leave.");
+      } catch (error) {
+        fileMessage("The work file could not be created. Your answers are still here. Please try again.", true);
+      }
+    }
+
+    async function importWorkFile(file) {
+      if (!file) return;
+      elements["load-file"].disabled = true;
+      try {
+        if (file.size > 1024*1024) throw new Error("This file is too large to be a Coupons work file. Choose the .json file saved from this assignment.");
+        let data;
+        try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, "")); }
+        catch (error) { throw new Error("This file could not be read. Choose a .json work file saved from this assignment."); }
+        if (data && data.assignment === FILE_KIND && data.fileVersion === 1) {
+          throw new Error("This work file belongs to the earlier fixed-item assignment. Open it in that version to finish your saved work. The randomized assignment needs a new work file.");
+        }
+        if (!data || data.assignment !== FILE_KIND || data.fileVersion !== FILE_VERSION) {
+          throw new Error("This is not a supported Coupons work file. Choose a .json file created with Save work file in this assignment.");
+        }
+        const next = validateState(data.state), current = currentWork();
+        const hasWork = current.studentName.trim() || current.classPeriod.trim() || current.savings !== "" || current.prices.some((value) => value !== "");
+        if (hasWork && JSON.stringify(current) !== JSON.stringify(next) &&
+            !confirm("Loading this file will replace the work currently on this page. If you need to keep it, select Cancel and use Save work file first. Load the selected file?")) {
+          fileMessage("Loading canceled. Your current work is still here.");
+          return;
+        }
+        clearTimeout(saveTimer); clearTimeout(announceTimer);
+        applyWork(next);
+        savingBlocked = false;
+        elements.notice.classList.remove("show");
+        elements.answerStatus.textContent = "";
+        updateAssignment(); saveWork();
+        fileMessage("Work loaded with your saved 15 items. Continue where you left off.");
+        elements["load-file"].focus();
+      } catch (error) {
+        fileMessage(error.message + " Your current work has not changed.", true);
+      } finally {
+        elements["load-file"].disabled = false;
+        elements["work-file"].value = "";
+      }
+    }
+
+    elements["save-file"].addEventListener("click", exportWorkFile);
+    elements["load-file"].addEventListener("click", () => elements["work-file"].click());
+    elements["work-file"].addEventListener("change", (event) => importWorkFile(event.target.files[0]));
+
+    function onEdit(event) {
+      updateAssignment();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveWork, 300);
+      // Announce only after a brief pause; visual checking still happens immediately.
+      if (event.target.classList.contains("money-input")) {
+        clearTimeout(announceTimer);
+        const input = event.target;
+        announceTimer = setTimeout(() => {
+          elements.answerStatus.textContent = `${input.getAttribute("aria-label")}: ${document.getElementById(input.getAttribute("aria-describedby")).textContent}`;
+        }, 600);
+      }
+    }
+
+    // Delegate row events so imported item sets receive the same checking and saving.
+    elements.itemsBody.addEventListener("input", onEdit);
+    [elements.savingsInput, elements.studentName, elements.classPeriod].forEach((input) => {
+      input.addEventListener("input", onEdit);
+    });
+    function onMoneyBlur(event) {
+      const input = event.target;
+      if (!input.classList.contains("money-input")) return;
+      const cents = parseMoneyToCents(input.value);
+      if (cents !== null) input.value = (cents / 100).toFixed(2);
+      updateAssignment();
+      saveWork();
+    }
+    elements.itemsBody.addEventListener("focusout", onMoneyBlur);
+    elements.savingsInput.addEventListener("blur", onMoneyBlur);
+    window.addEventListener("pagehide", saveWork);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) saveWork(); });
+
+    // A compact offline PDF writer for this fixed receipt. Text remains selectable.
+    // PDF strings use Windows-1252, the encoding of the standard Helvetica fonts.
+    function pdfString(value) {
+      const extra = { "€":128, "‚":130, "ƒ":131, "„":132, "…":133, "†":134, "‡":135,
+        "ˆ":136, "‰":137, "Š":138, "‹":139, "Œ":140, "Ž":142, "‘":145, "’":146,
+        "“":147, "”":148, "•":149, "–":150, "—":151, "˜":152, "™":153, "š":154,
+        "›":155, "œ":156, "ž":158, "Ÿ":159 };
+      let encoded = "";
+      for (const char of String(value)) {
+        const code = extra[char] ?? char.codePointAt(0);
+        if (code >= 32 && code <= 126) encoded += /[()\\]/.test(char) ? "\\" + char : char;
+        else if (code >= 160 && code <= 255 || extra[char]) encoded += "\\" + code.toString(8).padStart(3, "0");
+        else encoded += "?";
+      }
+      return `(${encoded})`;
+    }
+
+    function buildReceiptPdf(answers) {
+      const commands = [];
+      function text(value, x, y, size = 10, bold = false) {
+        commands.push(`BT /${bold ? "F2" : "F1"} ${size} Tf 0.08 0.14 0.25 rg 1 0 0 1 ${x} ${792-y} Tm ${pdfString(value)} Tj ET`);
+      }
+      function line(y) { commands.push(`0.82 0.86 0.91 RG 0.5 w 36 ${792-y} m 576 ${792-y} l S`); }
+      function wrap(value, width) {
+        const lines = []; let current = "";
+        for (const originalWord of value.split(/\s+/)) {
+          let word = originalWord;
+          if (word.length > width && current) { lines.push(current); current = ""; }
+          while (word.length > width) { lines.push(word.slice(0, width)); word = word.slice(width); }
+          if (current && (current + " " + word).length > width) { lines.push(current); current = word; }
+          else current += (current ? " " : "") + word;
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+      text("Coupon Price Comparison", 36, 44, 20, true);
+      let y = 66;
+      for (const row of wrap(`Student: ${elements.studentName.value.trim()}`, 55)) { text(row, 36, y); y += 13; }
+      for (const row of wrap(`Class / period: ${elements.classPeriod.value.trim()}`, 55)) { text(row, 36, y); y += 13; }
+      text(`${totalQuestions} of ${totalQuestions} correct - Completed`, 36, y, 10, true);
+      y += 24;
+      text("Item", 40, y, 10, true); text("Quantity", 295, y, 10, true);
+      text("Regular", 436, y, 10, true); text("Coupon", 511, y, 10, true);
+      y += 7; line(y); y += 16;
+      items.forEach((item, index) => {
+        const nameLines = wrap(item.item, 45);
+        nameLines.forEach((row, n) => text(row, 40, y + n * 12, 9));
+        text(item.quantity, 295, y, 9);
+        text(formatMoneyFromCents(item.regularCents), 436, y, 9);
+        text(formatMoneyFromCents(answers.prices[index]), 511, y, 9);
+        y += Math.max(25, nameLines.length * 12 + 10);
+        line(y - 10);
+      });
+      y += 12;
+      text("REGULAR RECEIPT", 40, y, 11, true);
+      text("COUPON RECEIPT", 320, y, 11, true);
+      y += 23;
+      const enteredSubtotal = answers.prices.reduce((sum, cents) => sum + cents, 0);
+      const enteredTax = taxFor(enteredSubtotal);
+      const regular = [regularSubtotalCents, regularTaxCents, regularTotalCents];
+      const coupon = [enteredSubtotal, enteredTax, enteredSubtotal + enteredTax];
+      ["Subtotal", `Sales tax (${TAX_PERCENT}%)`, "Total"].forEach((label, index) => {
+        text(label, 40, y, 10, index === 2); text(formatMoneyFromCents(regular[index]), 212, y, 10, index === 2);
+        text(label, 320, y, 10, index === 2); text(formatMoneyFromCents(coupon[index]), 511, y, 10, index === 2);
+        y += 20;
+      });
+      y += 8; line(y); y += 24;
+      text("Savings from shopping with coupons", 40, y, 12, true);
+      text(formatMoneyFromCents(parseMoneyToCents(elements.savingsInput.value)), 505, y, 12, true);
+      text("Completed coupon price comparison", 36, 758, 8);
+      const stream = commands.join("\n") + "\n";
+      const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+        `<< /Length ${stream.length} >>\nstream\n${stream}endstream`
+      ];
+      // All serialized characters are ASCII, so string offsets equal byte offsets.
+      let pdf = "%PDF-1.4\n"; const offsets = [0];
+      objects.forEach((object, index) => {
+        offsets.push(pdf.length); pdf += `${index+1} 0 obj\n${object}\nendobj\n`;
+      });
+      const xref = pdf.length;
+      pdf += `xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+      offsets.slice(1).forEach((offset) => { pdf += `${String(offset).padStart(10,"0")} 00000 n \n`; });
+      pdf += `trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    elements.downloadButton.addEventListener("click", () => {
+      // Validate actual responses, never presentation classes.
+      const answers = updateAssignment();
+      const unresolved = couponInputs.filter((_, index) => !answers.correctPrices[index]);
+      const missingName = elements.studentName.value.trim() === "";
+      const missingClass = elements.classPeriod.value.trim() === "";
+      const problems = [];
+      if (unresolved.length) problems.push(`${unresolved.length} coupon ${unresolved.length === 1 ? "price needs" : "prices need"} attention`);
+      if (!answers.savingsCorrect) problems.push("the final savings answer needs attention");
+      if (missingName) problems.push("student name is missing");
+      if (missingClass) problems.push("class/period is missing");
+      if (problems.length) {
+        elements.notice.textContent = `Not ready to download: ${problems.join("; ")}. The first problem has focus.`;
+        elements.notice.classList.add("show");
+        const firstProblem = missingName ? elements.studentName : missingClass ? elements.classPeriod : unresolved[0] || elements.savingsInput;
+        firstProblem.focus();
+        firstProblem.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        return;
+      }
+      saveWork();
+      try {
+        const blob = buildReceiptPdf(answers);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const name = elements.studentName.value.trim().replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 80) || "Student";
+        link.href = url; link.download = `Coupons_${name}.pdf`;
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        elements.notice.classList.remove("show");
+        elements.answerStatus.textContent = "Your completed PDF download has been requested.";
+      } catch (error) {
+        elements.notice.textContent = "The PDF could not be created. Your answers are still here. Please try downloading again.";
+        elements.notice.classList.add("show");
+      }
+    });
+
+    elements.saveStatus.textContent = "Work saves in this browser as you enter it. Use Save work file to continue on another device.";
+    setItems(randomItemIds());
+    restoreWork();
+    updateAssignment();
+    // Save the assigned set immediately, even before the student types an answer.
+    saveWork();
+  </script>
+</body>
+</html>
